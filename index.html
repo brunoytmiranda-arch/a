@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualidade — Conceito, Evolução e Modelos</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --deep-blue: #0A1628;
+    --electric-blue: #1E90FF;
+    --cyan: #00D4FF;
+    --gold: #FFD700;
+    --glass-bg: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.1);
+    --text-primary: #F0F4FF;
+    --text-secondary: #8BA3CC;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--deep-blue);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--electric-blue), var(--cyan), var(--gold));
+    z-index: 9999; transition: width 0.1s linear;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 3px; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    z-index: 1000;
+  }
+  .nav-logo {
+    font-size: 1.1rem; font-weight: 700;
+    background: linear-gradient(90deg, var(--electric-blue), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--text-secondary); text-decoration: none;
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.02em;
+    transition: color 0.2s;
+    position: relative; padding-bottom: 2px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, var(--electric-blue), var(--cyan));
+    transition: width 0.3s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text-primary); }
+  .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--text-primary); transition: 0.3s; }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8rem 2rem 4rem;
+    overflow: hidden;
+  }
+  #particles-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 800px; }
+  .hero-badge {
+    display: inline-block; margin-bottom: 1.5rem;
+    padding: 0.35rem 1.1rem;
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 100px;
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: rgba(0,212,255,0.06);
+  }
+  .hero-title {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .static { color: var(--text-primary); }
+  .hero-title .typed-text {
+    background: linear-gradient(135deg, var(--electric-blue), var(--cyan), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .cursor { display: inline-block; width: 3px; height: 0.9em; background: var(--cyan); margin-left: 2px; animation: blink 1s infinite; vertical-align: middle; }
+  @keyframes blink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--text-secondary); font-weight: 300; line-height: 1.7;
+    margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.9rem 2.2rem;
+    background: linear-gradient(135deg, var(--electric-blue), var(--cyan));
+    color: #fff; font-weight: 600; font-size: 1rem;
+    border: none; border-radius: 8px; cursor: pointer; text-decoration: none;
+    box-shadow: 0 0 30px rgba(30,144,255,0.4);
+    transition: box-shadow 0.3s, transform 0.2s;
+  }
+  .hero-cta:hover { box-shadow: 0 0 50px rgba(0,212,255,0.6); transform: translateY(-2px); }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text-secondary); font-size: 0.75rem; letter-spacing: 0.1em;
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+  .scroll-arrow { width: 20px; height: 20px; border-right: 2px solid var(--cyan); border-bottom: 2px solid var(--cyan); transform: rotate(45deg); }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    display: inline-block; margin-bottom: 0.8rem;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em;
+    color: var(--cyan); text-transform: uppercase;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; line-height: 1.2; margin-bottom: 1rem;
+  }
+  .section-sub {
+    color: var(--text-secondary); font-size: 1rem; line-height: 1.8;
+    max-width: 680px; margin-bottom: 3rem;
+  }
+
+  /* ─── GLASS CARD ─── */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+  }
+
+  /* ─── CONCEITO CENTRAL ─── */
+  #conceito { position: relative; }
+  .conceito-card {
+    padding: 3rem;
+    background: linear-gradient(135deg, rgba(30,144,255,0.08), rgba(0,212,255,0.04));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 20px;
+    position: relative; overflow: hidden;
+  }
+  .conceito-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(30,144,255,0.08) 0%, transparent 70%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+  .conceito-inner { display: grid; grid-template-columns: 1fr 120px; gap: 3rem; align-items: center; position: relative; z-index: 1; }
+  .conceito-quote {
+    font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.9;
+    font-style: italic; font-weight: 300;
+    border-left: 3px solid var(--cyan); padding-left: 1.5rem;
+    color: var(--text-primary);
+  }
+  .conceito-quote strong { font-style: normal; color: var(--cyan); }
+  .cycle-icon {
+    width: 100px; height: 100px; flex-shrink: 0;
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ─── 4 CARDS FLIP ─── */
+  #conceitos-cards { max-width: 1200px; }
+  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .flip-card { height: 280px; perspective: 1000px; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; border-radius: 16px;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+  }
+  .flip-front {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    transition: box-shadow 0.3s;
+  }
+  .flip-card:hover .flip-front { box-shadow: 0 0 40px var(--card-glow, rgba(30,144,255,0.3)); }
+  .flip-back {
+    background: linear-gradient(135deg, var(--card-from, rgba(30,144,255,0.15)), var(--card-to, rgba(0,212,255,0.08)));
+    border: 1px solid var(--card-border, rgba(0,212,255,0.3));
+    transform: rotateY(180deg);
+    text-align: left; align-items: flex-start;
+  }
+  .card-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .card-hint { font-size: 0.75rem; color: var(--text-secondary); }
+  .card-back-title { font-size: 0.85rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card-back-text { font-size: 0.92rem; line-height: 1.7; color: var(--text-secondary); }
+  .card-back-author { margin-top: 1rem; font-size: 0.75rem; color: var(--gold); font-weight: 600; }
+
+  /* ─── TIMELINE ─── */
+  #timeline { max-width: 1200px; }
+  .timeline-container { position: relative; padding: 2rem 0; }
+  .timeline-line {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(180deg, var(--electric-blue), var(--cyan), var(--gold));
+    transform: translateX(-50%);
+  }
+  .timeline-item {
+    display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; align-items: center;
+    margin-bottom: 3rem; opacity: 0; transition: opacity 0.6s, transform 0.6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: none !important; }
+  .timeline-item:nth-child(odd) { transform: translateX(-40px); }
+  .timeline-item:nth-child(even) { transform: translateX(40px); }
+  .timeline-content {
+    padding: 1.5rem; border-radius: 14px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+  }
+  .timeline-item:nth-child(even) .timeline-content { grid-column: 3; }
+  .timeline-item:nth-child(even) .timeline-dot { grid-column: 2; }
+  .timeline-item:nth-child(even) .timeline-spacer { grid-column: 1; }
+  .timeline-dot {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin: 0 auto;
+    border: 2px solid var(--dot-color, var(--electric-blue));
+    background: var(--deep-blue);
+    box-shadow: 0 0 16px var(--dot-color, var(--electric-blue));
+  }
+  .timeline-era {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--era-color, var(--cyan)); text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .timeline-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .timeline-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+  .timeline-names { margin-top: 0.6rem; font-size: 0.75rem; color: var(--gold); font-weight: 500; }
+
+  /* ─── GARVIN RADAR ─── */
+  #garvin { max-width: 1200px; }
+  .garvin-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+  .radar-wrapper { position: relative; max-width: 420px; margin: 0 auto; }
+  .dimensions-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .dim-badge {
+    padding: 0.4rem 0.9rem; border-radius: 100px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg); font-size: 0.78rem; font-weight: 500;
+    color: var(--text-secondary); cursor: default;
+    transition: all 0.3s;
+  }
+  .dim-badge:hover {
+    border-color: var(--cyan); color: var(--cyan);
+    background: rgba(0,212,255,0.08);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2);
+  }
+  .abordagens-info { margin-top: 2rem; }
+  .abordagem-item { margin-bottom: 1rem; }
+  .abordagem-name { font-size: 0.85rem; font-weight: 600; color: var(--electric-blue); margin-bottom: 0.2rem; }
+  .abordagem-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ─── TABELA ─── */
+  #tabela-comparacao { max-width: 1200px; }
+  .filter-bar { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 0.45rem 1.1rem; border-radius: 100px;
+    border: 1px solid var(--glass-border); background: var(--glass-bg);
+    color: var(--text-secondary); font-size: 0.82rem; font-family: 'Poppins', sans-serif;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--electric-blue); color: var(--electric-blue);
+    background: rgba(30,144,255,0.1);
+  }
+  .table-wrapper { overflow-x: auto; border-radius: 14px; border: 1px solid var(--glass-border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: rgba(30,144,255,0.1); }
+  th { padding: 1rem 1.2rem; text-align: left; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; color: var(--cyan); text-transform: uppercase; }
+  td { padding: 1rem 1.2rem; font-size: 0.88rem; border-top: 1px solid var(--glass-border); transition: background 0.2s; }
+  tr:hover td { background: rgba(30,144,255,0.05); }
+  .row-hide { display: none; }
+  .row-fade { animation: fadeRow 0.3s ease; }
+  @keyframes fadeRow { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .badge-tag {
+    display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+  }
+  .tag-processo { background: rgba(30,144,255,0.15); color: var(--electric-blue); }
+  .tag-cliente { background: rgba(0,212,255,0.12); color: var(--cyan); }
+  .tag-economico { background: rgba(255,215,0,0.12); color: var(--gold); }
+
+  /* ─── MODELO INTEGRADO SVG ─── */
+  #modelo { max-width: 1200px; text-align: center; }
+  .svg-wrapper { max-width: 640px; margin: 0 auto; position: relative; }
+  .svg-wrapper svg { width: 100%; height: auto; }
+  .node-btn { cursor: pointer; transition: filter 0.3s; }
+  .node-btn:hover { filter: drop-shadow(0 0 12px rgba(0,212,255,0.7)); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px); z-index: 5000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    background: linear-gradient(135deg, rgba(14,30,56,0.97), rgba(10,22,40,0.97));
+    border: 1px solid rgba(0,212,255,0.3); border-radius: 20px;
+    padding: 2.5rem; max-width: 480px; width: 90%;
+    transform: scale(0.9); transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal-box { transform: scale(1); }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.8rem; }
+  .modal-body { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.8; }
+  .modal-close {
+    margin-top: 1.5rem; display: inline-block;
+    padding: 0.5rem 1.5rem; border-radius: 8px;
+    background: rgba(30,144,255,0.15); border: 1px solid rgba(30,144,255,0.3);
+    color: var(--electric-blue); cursor: pointer; font-size: 0.85rem; font-family: 'Poppins', sans-serif;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(30,144,255,0.25); }
+
+  /* ─── DASHBOARD ─── */
+  #dashboard { max-width: 1200px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+  .metric-card {
+    padding: 2rem; border-radius: 16px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px); position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--metric-color, linear-gradient(90deg, var(--electric-blue), var(--cyan)));
+  }
+  .metric-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .metric-value { font-size: 2.2rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem; }
+  .metric-sub { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 1.2rem; }
+  .progress-bar-outer { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .progress-bar-inner { height: 100%; border-radius: 3px; width: 0%; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .chart-card {
+    padding: 1.5rem; border-radius: 16px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+  }
+  .chart-card h3 { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ─── FONTES ─── */
+  #fontes { max-width: 1200px; }
+  .fontes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .fonte-card {
+    padding: 1.4rem; border-radius: 14px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px); cursor: default;
+    transition: all 0.3s; overflow: hidden;
+  }
+  .fonte-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    box-shadow: 0 8px 32px rgba(0,212,255,0.1);
+    transform: translateY(-4px);
+  }
+  .fonte-badge {
+    display: inline-block; padding: 0.2rem 0.7rem; border-radius: 4px;
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; margin-bottom: 0.8rem;
+  }
+  .badge-youtube { background: rgba(255,0,0,0.15); color: #ff4444; }
+  .badge-iso { background: rgba(30,144,255,0.15); color: var(--electric-blue); }
+  .badge-academico { background: rgba(255,215,0,0.12); color: var(--gold); }
+  .fonte-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .fonte-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 3rem 2rem; text-align: center;
+    background: rgba(5,12,24,0.6);
+  }
+  .footer-logo {
+    font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;
+    background: linear-gradient(90deg, var(--electric-blue), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .footer-refs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: center; margin: 1.2rem 0; }
+  .footer-refs span { font-size: 0.78rem; color: var(--text-secondary); }
+  .footer-copy { font-size: 0.75rem; color: rgba(139,163,204,0.5); margin-top: 1rem; }
+
+  /* ─── SCROLL ANIMATE ─── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s, transform 0.7s; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; flex-direction: column; position: fixed; top: 56px; left: 0; right: 0; background: rgba(10,22,40,0.97); padding: 1.5rem; gap: 1rem; }
+    .nav-links.open { display: flex; }
+    .hamburger { display: flex; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .garvin-layout { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+    .fontes-grid { grid-template-columns: 1fr; }
+    .timeline-line { left: 24px; }
+    .timeline-item { grid-template-columns: 0 48px 1fr; }
+    .timeline-item:nth-child(even) .timeline-content { grid-column: 3; }
+    .timeline-item:nth-child(even) .timeline-dot { grid-column: 2; }
+    .timeline-item:nth-child(even) .timeline-spacer { display: none; }
+    .conceito-inner { grid-template-columns: 1fr; }
+    .cycle-icon { display: none; }
+    nav { padding: 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">Q U A L I D A D E</div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#hero">Início</a></li>
+    <li><a href="#conceito">Conceito</a></li>
+    <li><a href="#conceitos-cards">Dimensões</a></li>
+    <li><a href="#timeline">História</a></li>
+    <li><a href="#garvin">Garvin</a></li>
+    <li><a href="#tabela-comparacao">Comparação</a></li>
+    <li><a href="#modelo">Modelo</a></li>
+    <li><a href="#dashboard">Métricas</a></li>
+    <li><a href="#fontes">Fontes</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">ISO 9001 · Six Sigma · TQM · Garvin · Deming</div>
+    <h1 class="hero-title">
+      <span class="static">O que é </span><br>
+      <span class="typed-text" id="typed-target"></span><span class="cursor" id="cursor"></span>
+    </h1>
+    <p class="hero-subtitle">Um conceito em evolução — conformidade, valor, satisfação e melhoria contínua.</p>
+    <a href="#conceito" class="hero-cta">Explorar →</a>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- CONCEITO CENTRAL -->
+<section id="conceito">
+  <div class="reveal">
+    <span class="section-label">Definição</span>
+    <h2 class="section-title">Conceito Central</h2>
+    <p class="section-sub">Uma definição integradora que concilia as principais perspetivas teóricas.</p>
+  </div>
+  <div class="conceito-card reveal">
+    <div class="conceito-inner">
+      <blockquote class="conceito-quote">
+        "Qualidade é a <strong>capacidade sustentada de um sistema</strong> produzir resultados que cumpram requisitos definidos e maximizem o <strong>valor percebido pelas partes interessadas</strong>, com <strong>variabilidade controlada</strong> e custo total otimizado ao longo do ciclo de vida."
+      </blockquote>
+      <svg class="cycle-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="40" stroke="#1E90FF" stroke-width="3" stroke-dasharray="8 4"/>
+        <circle cx="50" cy="50" r="25" stroke="#00D4FF" stroke-width="2"/>
+        <circle cx="50" cy="50" r="8" fill="#FFD700"/>
+        <path d="M50 10 L54 18 L46 18 Z" fill="#1E90FF"/>
+        <path d="M90 50 L82 54 L82 46 Z" fill="#00D4FF"/>
+        <path d="M50 90 L46 82 L54 82 Z" fill="#1E90FF"/>
+        <path d="M10 50 L18 46 L18 54 Z" fill="#00D4FF"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4 CONCEITOS FLIP CARDS -->
+<section id="conceitos-cards">
+  <div class="reveal">
+    <span class="section-label">Perspetivas</span>
+    <h2 class="section-title">4 Conceitos de Qualidade</h2>
+    <p class="section-sub">Clique em cada card para descobrir a perspetiva detalhada. Cada abordagem reflete uma escola de pensamento diferente.</p>
+  </div>
+  <div class="cards-grid reveal">
+    <!-- Card 1 -->
+    <div class="flip-card" style="--card-glow:rgba(30,144,255,0.4);--card-from:rgba(30,144,255,0.15);--card-to:rgba(30,144,255,0.05);--card-border:rgba(30,144,255,0.4);" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="card-icon">✅</div>
+          <div class="card-title">Conformidade com Requisitos</div>
+          <div class="card-hint">Clique para saber mais</div>
+        </div>
+        <div class="flip-back">
+          <div class="card-back-title">Crosby & ISO 9001</div>
+          <div class="card-back-text">Qualidade significa cumprir as especificações e normas definidas. O foco recai sobre o processo, o controlo e a prevenção de defeitos. A variabilidade é o inimigo — medir, controlar e reduzir é o imperativo central.</div>
+          <div class="card-back-author">Philip Crosby · ISO 9001:2015 · Six Sigma</div>
+        </div>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="flip-card" style="--card-glow:rgba(0,212,255,0.4);--card-from:rgba(0,212,255,0.12);--card-to:rgba(0,212,255,0.04);--card-border:rgba(0,212,255,0.4);" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="card-icon">⭐</div>
+          <div class="card-title">Satisfação do Cliente</div>
+          <div class="card-hint">Clique para saber mais</div>
+        </div>
+        <div class="flip-back">
+          <div class="card-back-title">Juran & SERVQUAL</div>
+          <div class="card-back-text">Qualidade é aptidão para o uso — a perceção do cliente é o árbitro final. O modelo SERVQUAL mede cinco dimensões: tangibilidade, fiabilidade, capacidade de resposta, garantia e empatia. Superar expectativas é o objetivo.</div>
+          <div class="card-back-author">Joseph Juran · SERVQUAL · NPS · CSAT</div>
+        </div>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="flip-card" style="--card-glow:rgba(255,215,0,0.3);--card-from:rgba(255,215,0,0.1);--card-to:rgba(255,215,0,0.03);--card-border:rgba(255,215,0,0.3);" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="card-icon">💎</div>
+          <div class="card-title">Qualidade como Valor</div>
+          <div class="card-hint">Clique para saber mais</div>
+        </div>
+        <div class="flip-back">
+          <div class="card-back-title">Broh & Taguchi</div>
+          <div class="card-back-text">Qualidade é o grau de excelência a um preço aceitável. Taguchi demonstrou que desvios do valor nominal têm custos sociais (função de perda). O custo total inclui prevenção, avaliação e falhas — o modelo PAF/COQ.</div>
+          <div class="card-back-author">Broh · Taguchi · COQ/PAF · Value Engineering</div>
+        </div>
+      </div>
+    </div>
+    <!-- Card 4 -->
+    <div class="flip-card" style="--card-glow:rgba(100,200,120,0.3);--card-from:rgba(100,200,120,0.1);--card-to:rgba(100,200,120,0.03);--card-border:rgba(100,200,120,0.3);" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="card-icon">🔄</div>
+          <div class="card-title">Melhoria Contínua</div>
+          <div class="card-hint">Clique para saber mais</div>
+        </div>
+        <div class="flip-back">
+          <div class="card-back-title">Deming, Lean & DMAIC</div>
+          <div class="card-back-text">Qualidade não é um estado mas um processo. O ciclo PDCA (Plan-Do-Check-Act) de Deming e o DMAIC do Six Sigma estruturam a melhoria sistemática. O Kaizen japonês e o TPS (Toyota) tornaram esta filosofia operacional e cultural.</div>
+          <div class="card-back-author">Deming · PDCA · DMAIC · Kaizen · TPS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="reveal">
+    <span class="section-label">História</span>
+    <h2 class="section-title">Evolução Histórica da Qualidade</h2>
+    <p class="section-sub">De inspeção reativa a estratégia competitiva global — cinco séculos de pensamento comprimidos em eras distintas.</p>
+  </div>
+  <div class="timeline-container">
+    <div class="timeline-line"></div>
+
+    <!-- Era 1 -->
+    <div class="timeline-item">
+      <div class="timeline-content">
+        <div class="timeline-era" style="--era-color:#e74c3c;">Pré-séc. XX</div>
+        <div class="timeline-title">Era da Inspeção</div>
+        <div class="timeline-desc">Qualidade verificada apenas no final da produção. Artesãos avaliavam o produto terminado por observação direta. Abordagem reativa — detetar e eliminar defeitos após a ocorrência.</div>
+        <div class="timeline-names">Frederick Winslow Taylor · Gestão Científica</div>
+      </div>
+      <div class="timeline-dot" style="--dot-color:#e74c3c;">🔍</div>
+      <div class="timeline-spacer"></div>
+    </div>
+
+    <!-- Era 2 -->
+    <div class="timeline-item">
+      <div class="timeline-spacer"></div>
+      <div class="timeline-dot" style="--dot-color:#e67e22;">📊</div>
+      <div class="timeline-content">
+        <div class="timeline-era" style="--era-color:#e67e22;">1920–1950</div>
+        <div class="timeline-title">Controlo Estatístico do Processo (SPC)</div>
+        <div class="timeline-desc">Shewhart introduz as cartas de controlo. A variabilidade dos processos é medida e controlada estatisticamente. Deming leva o SPC ao Japão após a WWII, transformando a indústria japonesa.</div>
+        <div class="timeline-names">Walter Shewhart · W. Edwards Deming · Bell Labs</div>
+      </div>
+    </div>
+
+    <!-- Era 3 -->
+    <div class="timeline-item">
+      <div class="timeline-content">
+        <div class="timeline-era" style="--era-color:#3498db;">1950–1970</div>
+        <div class="timeline-title">Garantia da Qualidade</div>
+        <div class="timeline-desc">Sistemas formais de controlo, auditorias e normas documentadas. Juran publica o Manual de Qualidade. Os primeiros sistemas de gestão evoluem — raízes do que viria a ser a ISO 9001.</div>
+        <div class="timeline-names">Joseph Juran · Armand Feigenbaum · MIL-Q-9858</div>
+      </div>
+      <div class="timeline-dot" style="--dot-color:#3498db;">📋</div>
+      <div class="timeline-spacer"></div>
+    </div>
+
+    <!-- Era 4 -->
+    <div class="timeline-item">
+      <div class="timeline-spacer"></div>
+      <div class="timeline-dot" style="--dot-color:#9b59b6;">🏭</div>
+      <div class="timeline-content">
+        <div class="timeline-era" style="--era-color:#9b59b6;">1970–1990</div>
+        <div class="timeline-title">Qualidade Total (TQM) & ISO</div>
+        <div class="timeline-desc">A qualidade torna-se responsabilidade de toda a organização — cultura, pessoas, processos. Publicação da ISO 9001 em 1987. O Toyota Production System (TPS) demonstra excelência operacional a nível mundial.</div>
+        <div class="timeline-names">Philip Crosby · ISO 9001:1987 · TPS · Kaizen</div>
+      </div>
+    </div>
+
+    <!-- Era 5 -->
+    <div class="timeline-item">
+      <div class="timeline-content">
+        <div class="timeline-era" style="--era-color:#FFD700;">1990–presente</div>
+        <div class="timeline-title">Qualidade Estratégica & Digital</div>
+        <div class="timeline-desc">Six Sigma (Motorola/GE), Lean, ISO 9001:2015 com gestão de risco e contexto organizacional. Qualidade como vantagem competitiva. Era digital: qualidade de dados, IA, e serviços — SERVQUAL e NPS como métricas dominantes.</div>
+        <div class="timeline-names">Jack Welch · ISO 9001:2015 · SERVQUAL · Six Sigma · NP EN ISO</div>
+      </div>
+      <div class="timeline-dot" style="--dot-color:#FFD700;">⚡</div>
+      <div class="timeline-spacer"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GARVIN RADAR -->
+<section id="garvin">
+  <div class="reveal">
+    <span class="section-label">Garvin · 1984</span>
+    <h2 class="section-title">As 5 Abordagens de Garvin</h2>
+    <p class="section-sub">David Garvin propôs um framework de cinco perspetivas que unifica as visões filosófica, económica e operacional da qualidade.</p>
+  </div>
+  <div class="garvin-layout reveal">
+    <div class="radar-wrapper">
+      <canvas id="garvin-radar" width="420" height="420"></canvas>
+    </div>
+    <div>
+      <div class="abordagens-info">
+        <div class="abordagem-item">
+          <div class="abordagem-name">Transcendental</div>
+          <div class="abordagem-desc">Qualidade como excelência inata — reconhecível mas indefinível. "Sei quando vejo."</div>
+        </div>
+        <div class="abordagem-item">
+          <div class="abordagem-name">Baseada no Produto</div>
+          <div class="abordagem-desc">Qualidade mensurável em atributos objetivos do produto. Mais atributos = mais qualidade.</div>
+        </div>
+        <div class="abordagem-item">
+          <div class="abordagem-name">Baseada no Utilizador</div>
+          <div class="abordagem-desc">Qualidade é aptidão para o uso do cliente. Perspetiva subjetiva e relativa ao contexto.</div>
+        </div>
+        <div class="abordagem-item">
+          <div class="abordagem-name">Baseada no Fabrico</div>
+          <div class="abordagem-desc">Qualidade é conformidade com especificações. Foco no processo e eliminação de desvios.</div>
+        </div>
+        <div class="abordagem-item">
+          <div class="abordagem-name">Baseada no Valor</div>
+          <div class="abordagem-desc">Qualidade como equilíbrio entre desempenho e preço. Decisão de compra racional.</div>
+        </div>
+      </div>
+      <div style="margin-top: 2rem;">
+        <div class="section-label" style="margin-bottom: 0.8rem;">8 Dimensões de Qualidade</div>
+        <div class="dimensions-grid">
+          <span class="dim-badge">Desempenho</span>
+          <span class="dim-badge">Características</span>
+          <span class="dim-badge">Fiabilidade</span>
+          <span class="dim-badge">Conformidade</span>
+          <span class="dim-badge">Durabilidade</span>
+          <span class="dim-badge">Assistibilidade</span>
+          <span class="dim-badge">Estética</span>
+          <span class="dim-badge">Qualidade Percebida</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TABELA COMPARAÇÃO -->
+<section id="tabela-comparacao">
+  <div class="reveal">
+    <span class="section-label">Análise Comparativa</span>
+    <h2 class="section-title">Comparação de Conceitos</h2>
+    <p class="section-sub">Filtre por categoria para comparar os diferentes paradigmas de qualidade lado a lado.</p>
+  </div>
+  <div class="reveal">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterTable('todos', this)">Todos</button>
+      <button class="filter-btn" onclick="filterTable('processo', this)">Processo</button>
+      <button class="filter-btn" onclick="filterTable('cliente', this)">Cliente</button>
+      <button class="filter-btn" onclick="filterTable('economico', this)">Económico</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Conceito</th>
+            <th>Autor / Norma</th>
+            <th>Foco</th>
+            <th>Métrica Principal</th>
+            <th>Exemplo</th>
+            <th>Categoria</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr data-cat="processo">
+            <td><strong>Conformidade com Requisitos</strong></td>
+            <td>Crosby · ISO 9001</td>
+            <td>Processo e especificação</td>
+            <td>Taxa de defeitos / DPMO</td>
+            <td>Linha de montagem sem desvios</td>
+            <td><span class="badge-tag tag-processo">Processo</span></td>
+          </tr>
+          <tr data-cat="processo">
+            <td><strong>Controlo Estatístico (SPC)</strong></td>
+            <td>Shewhart · Deming</td>
+            <td>Variabilidade do processo</td>
+            <td>Cp / Cpk · Cartas de Controlo</td>
+            <td>Processo estável dentro de limites ±3σ</td>
+            <td><span class="badge-tag tag-processo">Processo</span></td>
+          </tr>
+          <tr data-cat="processo">
+            <td><strong>Six Sigma / DMAIC</strong></td>
+            <td>Motorola · GE</td>
+            <td>Redução de defeitos radical</td>
+            <td>DPMO ≤ 3,4 · Sigma Level</td>
+            <td>Produção farmacêutica — zero contaminação</td>
+            <td><span class="badge-tag tag-processo">Processo</span></td>
+          </tr>
+          <tr data-cat="cliente">
+            <td><strong>Aptidão para o Uso</strong></td>
+            <td>Joseph Juran</td>
+            <td>Necessidades do cliente</td>
+            <td>CSAT · NPS · Voice of Customer</td>
+            <td>Software com features que os utilizadores realmente usam</td>
+            <td><span class="badge-tag tag-cliente">Cliente</span></td>
+          </tr>
+          <tr data-cat="cliente">
+            <td><strong>Qualidade de Serviço (SERVQUAL)</strong></td>
+            <td>Parasuraman, Zeithaml, Berry</td>
+            <td>Lacuna entre expectativa e perceção</td>
+            <td>Gap score nas 5 dimensões</td>
+            <td>Serviço bancário — empatia e resposta</td>
+            <td><span class="badge-tag tag-cliente">Cliente</span></td>
+          </tr>
+          <tr data-cat="economico">
+            <td><strong>Qualidade como Valor</strong></td>
+            <td>Broh · Taguchi</td>
+            <td>Relação desempenho/custo</td>
+            <td>Função de perda Taguchi · ROI</td>
+            <td>Produto com melhor relação qualidade-preço</td>
+            <td><span class="badge-tag tag-economico">Económico</span></td>
+          </tr>
+          <tr data-cat="economico">
+            <td><strong>Custo da Qualidade (COQ/PAF)</strong></td>
+            <td>Feigenbaum · ASQ</td>
+            <td>Impacto financeiro da não-qualidade</td>
+            <td>COPQ como % da faturação</td>
+            <td>Recalls, retrabalho, garantias — custos evitáveis</td>
+            <td><span class="badge-tag tag-economico">Económico</span></td>
+          </tr>
+          <tr data-cat="economico">
+            <td><strong>Qualidade Total (TQM)</strong></td>
+            <td>Feigenbaum · Ishikawa</td>
+            <td>Sistema organizacional integrado</td>
+            <td>KPIs multidimensionais · Prémio Deming</td>
+            <td>Toyota Production System — cultura Kaizen</td>
+            <td><span class="badge-tag tag-economico">Económico</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODELO INTEGRADO SVG -->
+<section id="modelo">
+  <div class="reveal">
+    <span class="section-label">Proposta Integradora</span>
+    <h2 class="section-title">Modelo Integrado de Qualidade</h2>
+    <p class="section-sub">Um diagrama sistémico que unifica as principais dimensões do conceito de qualidade. Clique em cada nó para explorar.</p>
+  </div>
+  <div class="svg-wrapper reveal">
+    <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1E90FF" stop-opacity="0.4"/>
+          <stop offset="100%" stop-color="#0A1628" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Orbiting ring -->
+      <circle cx="300" cy="300" r="200" fill="none" stroke="rgba(30,144,255,0.15)" stroke-width="1" stroke-dasharray="6 4"/>
+      <circle cx="300" cy="300" r="140" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1"/>
+
+      <!-- Center glow -->
+      <circle cx="300" cy="300" r="200" fill="url(#centerGrad)"/>
+
+      <!-- Connector lines -->
+      <line x1="300" y1="175" x2="300" y2="240" stroke="rgba(30,144,255,0.5)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="425" y1="300" x2="360" y2="300" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="300" y1="425" x2="300" y2="360" stroke="rgba(30,144,255,0.5)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="175" y1="300" x2="240" y2="300" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="390" y1="190" x2="345" y2="255" stroke="rgba(255,215,0,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+      <!-- CENTER NODE -->
+      <g class="node-btn" onclick="openModal('center')" filter="url(#glow)">
+        <circle cx="300" cy="300" r="55" fill="rgba(30,144,255,0.15)" stroke="#1E90FF" stroke-width="2"/>
+        <text x="300" y="290" text-anchor="middle" fill="#00D4FF" font-size="10" font-family="Poppins" font-weight="700">Qualidade como</text>
+        <text x="300" y="303" text-anchor="middle" fill="#00D4FF" font-size="10" font-family="Poppins" font-weight="700">Valor Evidenciado</text>
+        <text x="300" y="316" text-anchor="middle" fill="#00D4FF" font-size="10" font-family="Poppins" font-weight="700">e Sustentado</text>
+      </g>
+
+      <!-- TOP NODE — ISO -->
+      <g class="node-btn" onclick="openModal('iso')">
+        <circle cx="300" cy="155" r="42" fill="rgba(30,144,255,0.12)" stroke="rgba(30,144,255,0.6)" stroke-width="1.5"/>
+        <text x="300" y="150" text-anchor="middle" fill="#F0F4FF" font-size="10" font-family="Poppins" font-weight="600">Requisitos</text>
+        <text x="300" y="163" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins">ISO 9001</text>
+      </g>
+
+      <!-- RIGHT NODE — SERVQUAL -->
+      <g class="node-btn" onclick="openModal('servqual')">
+        <circle cx="445" cy="300" r="42" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <text x="445" y="295" text-anchor="middle" fill="#F0F4FF" font-size="10" font-family="Poppins" font-weight="600">Perceção</text>
+        <text x="445" y="308" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins">SERVQUAL</text>
+      </g>
+
+      <!-- BOTTOM NODE — COQ -->
+      <g class="node-btn" onclick="openModal('coq')">
+        <circle cx="300" cy="445" r="42" fill="rgba(255,215,0,0.08)" stroke="rgba(255,215,0,0.5)" stroke-width="1.5"/>
+        <text x="300" y="440" text-anchor="middle" fill="#F0F4FF" font-size="10" font-family="Poppins" font-weight="600">Custo Total</text>
+        <text x="445" y="308" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins"/>
+        <text x="300" y="453" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins">COQ/PAF</text>
+      </g>
+
+      <!-- LEFT NODE — Variabilidade -->
+      <g class="node-btn" onclick="openModal('spc')">
+        <circle cx="155" cy="300" r="42" fill="rgba(30,144,255,0.1)" stroke="rgba(100,180,255,0.5)" stroke-width="1.5"/>
+        <text x="155" y="295" text-anchor="middle" fill="#F0F4FF" font-size="10" font-family="Poppins" font-weight="600">Variabilidade</text>
+        <text x="155" y="308" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins">SPC / Six σ</text>
+      </g>
+
+      <!-- DIAGONAL NODE — Valor Percebido -->
+      <g class="node-btn" onclick="openModal('valor')">
+        <circle cx="418" cy="170" r="38" fill="rgba(255,215,0,0.1)" stroke="rgba(255,215,0,0.5)" stroke-width="1.5"/>
+        <text x="418" y="165" text-anchor="middle" fill="#F0F4FF" font-size="10" font-family="Poppins" font-weight="600">Valor</text>
+        <text x="418" y="178" text-anchor="middle" fill="#8BA3CC" font-size="9" font-family="Poppins">Percebido</text>
+      </g>
+
+      <!-- Rotating orbit dot -->
+      <circle id="orbit-dot" cx="500" cy="300" r="5" fill="#00D4FF" opacity="0.8"/>
+    </svg>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="reveal">
+    <span class="section-label">Painel de Métricas</span>
+    <h2 class="section-title">Dashboard de Qualidade</h2>
+    <p class="section-sub">Indicadores-chave que traduzem a qualidade em números mensuráveis e comparáveis.</p>
+  </div>
+  <div class="metrics-grid reveal" id="metrics-grid">
+    <div class="metric-card" style="--metric-color:linear-gradient(90deg,#1E90FF,#00D4FF);">
+      <div class="metric-label">Six Sigma — DPMO</div>
+      <div class="metric-value" data-target="3.4" data-decimals="1" style="color:#00D4FF;" id="counter-dpmo">0</div>
+      <div class="metric-sub">defeitos por milhão de oportunidades</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" style="background:linear-gradient(90deg,#1E90FF,#00D4FF);" data-width="99.9"></div>
+      </div>
+    </div>
+    <div class="metric-card" style="--metric-color:linear-gradient(90deg,#00D4FF,#1E90FF);">
+      <div class="metric-label">Taxa de Conformidade Six Sigma</div>
+      <div class="metric-value" data-target="99.99966" data-decimals="5" style="color:#00D4FF;" id="counter-conf">0%</div>
+      <div class="metric-sub">% de oportunidades sem defeito (6σ)</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" style="background:linear-gradient(90deg,#00D4FF,#1E90FF);" data-width="100"></div>
+      </div>
+    </div>
+    <div class="metric-card" style="--metric-color:linear-gradient(90deg,#FFD700,#FFA500);">
+      <div class="metric-label">CSAT Target Mínimo</div>
+      <div class="metric-value" data-target="90" data-decimals="0" style="color:#FFD700;" id="counter-csat">0%</div>
+      <div class="metric-sub">Satisfação do cliente — benchmark de excelência</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" style="background:linear-gradient(90deg,#FFD700,#FFA500);" data-width="90"></div>
+      </div>
+    </div>
+    <div class="metric-card" style="--metric-color:linear-gradient(90deg,#e74c3c,#e67e22);">
+      <div class="metric-label">COPQ sem Controlo de Qualidade</div>
+      <div class="metric-value" data-target="30" data-decimals="0" style="color:#e74c3c;" id="counter-copq">0%</div>
+      <div class="metric-sub">% da faturação desperdiçada em não-qualidade</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" style="background:linear-gradient(90deg,#e74c3c,#e67e22);" data-width="30"></div>
+      </div>
+    </div>
+  </div>
+  <div class="charts-row reveal">
+    <div class="chart-card">
+      <h3>Distribuição dos Custos da Qualidade (COQ/PAF)</h3>
+      <canvas id="coq-chart" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Nível Sigma vs. DPMO</h3>
+      <canvas id="sigma-chart" height="200"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- FONTES -->
+<section id="fontes">
+  <div class="reveal">
+    <span class="section-label">Referências</span>
+    <h2 class="section-title">Fontes e Referências</h2>
+    <p class="section-sub">Base teórica e normativa que sustenta este estudo sobre qualidade.</p>
+  </div>
+  <div class="fontes-grid reveal">
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Garvin, D. (1984). "What Does Product Quality Really Mean?"</div>
+      <div class="fonte-desc">Sloan Management Review. Framework das 5 abordagens e 8 dimensões — referência fundacional da teoria moderna da qualidade.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-iso">ISO</div>
+      <div class="fonte-title">NP EN ISO 9001:2015</div>
+      <div class="fonte-desc">Sistemas de Gestão da Qualidade — Requisitos. A norma internacional mais adotada, alinhada com gestão de risco e contexto organizacional.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Deming, W.E. (1986). "Out of the Crisis"</div>
+      <div class="fonte-desc">MIT Press. Os 14 pontos de Deming e o ciclo PDCA — base filosófica da melhoria contínua e da gestão pela qualidade.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Juran, J.M. & Gryna, F.M. (1988). "Juran's Quality Control Handbook"</div>
+      <div class="fonte-desc">McGraw-Hill. "Aptidão para o uso" — a definição centrada no cliente que influenciou o movimento TQM.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Parasuraman, A., Zeithaml, V. & Berry, L. (1988). "SERVQUAL"</div>
+      <div class="fonte-desc">Journal of Retailing. Modelo de cinco dimensões para medir a qualidade de serviço percebida — gap entre expectativas e perceções.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Taguchi, G. (1986). "Introduction to Quality Engineering"</div>
+      <div class="fonte-desc">Asian Productivity Organization. Função de perda e engenharia robusta — qualidade como minimização do custo social total do desvio.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-iso">Norma</div>
+      <div class="fonte-title">Six Sigma — DMAIC & DPMO</div>
+      <div class="fonte-desc">Motorola (1986) → GE (Jack Welch). Metodologia estruturada de redução de defeitos com meta de 3,4 DPMO (nível 6σ).</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-academico">Académico</div>
+      <div class="fonte-title">Crosby, P. (1979). "Quality is Free"</div>
+      <div class="fonte-desc">McGraw-Hill. "Qualidade é conformidade com requisitos" e "zero defeitos" — o custo da não-qualidade supera sempre o custo da prevenção.</div>
+    </div>
+    <div class="fonte-card">
+      <div class="fonte-badge badge-iso">Lean / TPS</div>
+      <div class="fonte-title">Womack & Jones (1996). "Lean Thinking"</div>
+      <div class="fonte-desc">Simon & Schuster. Toyota Production System — eliminação de desperdício (muda), fluxo contínuo e pull system como operacionalização da qualidade.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Q U A L I D A D E</div>
+  <p style="color:var(--text-secondary);font-size:0.85rem;max-width:600px;margin:0 auto;">
+    Um estudo integrador sobre o conceito de qualidade nas suas dimensões técnica, filosófica e estratégica.
+  </p>
+  <div class="footer-refs">
+    <span>ISO 9001:2015</span>
+    <span>NP EN ISO</span>
+    <span>Garvin (1984)</span>
+    <span>Deming (1986)</span>
+    <span>Juran (1988)</span>
+    <span>Crosby (1979)</span>
+    <span>Taguchi (1986)</span>
+    <span>SERVQUAL (1988)</span>
+    <span>Six Sigma</span>
+    <span>Lean / TPS</span>
+  </div>
+  <div class="footer-copy">Feito com rigor académico · Referências verificadas · 2024</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="modal-close" onclick="closeModal()">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ─── MODAL DATA ───
+const modalData = {
+  center: {
+    title: "Qualidade como Valor Evidenciado e Sustentado",
+    body: "Este nó central representa o conceito integrador proposto: a qualidade não é uma propriedade estática mas um sistema dinâmico que equilibra requisitos normativos, perceção do cliente, variabilidade do processo, e custo total ao longo do ciclo de vida. É evidenciada por métricas objetivas e sustentada por cultura organizacional e melhoria contínua."
+  },
+  iso: {
+    title: "Requisitos ISO 9001:2015",
+    body: "A ISO 9001:2015 define qualidade através de requisitos explícitos e implícitos das partes interessadas. Incorpora gestão de risco (cláusula 6), contexto organizacional (cláusula 4) e liderança (cláusula 5). A conformidade com a norma é condição necessária mas não suficiente para qualidade real — é o piso, não o teto."
+  },
+  servqual: {
+    title: "Perceção de Serviço — SERVQUAL",
+    body: "Parasuraman, Zeithaml e Berry (1988) demonstraram que a qualidade de serviço é a diferença entre expectativas e perceções em cinco dimensões: Tangibilidade, Fiabilidade, Capacidade de Resposta, Garantia e Empatia. O gap negativo (perceção < expectativa) é o principal driver de insatisfação e abandono."
+  },
+  coq: {
+    title: "Custo Total da Qualidade — COQ/PAF",
+    body: "O modelo PAF (Prevention-Appraisal-Failure) decompõe o custo da qualidade em: Prevenção (treino, design robusto), Avaliação (inspeção, auditorias) e Falhas (internas: retrabalho; externas: recalls, garantias). Feigenbaum estimou que organizações sem controlo desperdiçam 20–30% da faturação em custos de não-qualidade (COPQ)."
+  },
+  spc: {
+    title: "Variabilidade Controlada — SPC & Six Sigma",
+    body: "Shewhart demonstrou em 1924 que toda a variação tem causas — comuns (sistémicas) ou especiais (assignáveis). O SPC usa cartas de controlo para distingui-las. O Six Sigma define qualidade como variabilidade tão controlada que apenas 3,4 defeitos ocorrem por milhão de oportunidades (DPMO), correspondendo a ±6 desvios-padrão do valor nominal."
+  },
+  valor: {
+    title: "Valor Percebido — Taguchi & Broh",
+    body: "Broh (1974) definiu qualidade como 'o grau de excelência a um preço aceitável'. Taguchi (1986) formalizou isto com a função de perda: qualquer desvio do valor nominal, mesmo dentro de especificações, gera custos sociais. O valor percebido pelo cliente é o resultado desta equação — desempenho entregue versus custo e expectativas."
+  }
+};
+
+function openModal(key) {
+  const data = modalData[key];
+  document.getElementById('modal-title').textContent = data.title;
+  document.getElementById('modal-body').textContent = data.body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ─── TYPEWRITER ───
+const phrases = ["Qualidade?", "Conformidade?", "Valor?", "Excelência?", "Melhoria Contínua?"];
+let pIndex = 0, cIndex = 0, deleting = false;
+const typedEl = document.getElementById('typed-target');
+
+function typewriter() {
+  const phrase = phrases[pIndex];
+  if (!deleting) {
+    typedEl.textContent = phrase.substring(0, cIndex + 1);
+    cIndex++;
+    if (cIndex === phrase.length) { deleting = true; setTimeout(typewriter, 2000); return; }
+  } else {
+    typedEl.textContent = phrase.substring(0, cIndex - 1);
+    cIndex--;
+    if (cIndex === 0) { deleting = false; pIndex = (pIndex + 1) % phrases.length; }
+  }
+  setTimeout(typewriter, deleting ? 60 : 110);
+}
+typewriter();
+
+// ─── PARTICLES ───
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], mouse = { x: -999, y: -999 };
+
+function resize() {
+  W = canvas.width = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - r.left;
+  mouse.y = e.clientY - r.top;
+});
+
+function randomColor() {
+  const cols = ['rgba(30,144,255,', 'rgba(0,212,255,', 'rgba(255,215,0,'];
+  return cols[Math.floor(Math.random() * cols.length)];
+}
+
+for (let i = 0; i < 120; i++) {
+  particles.push({
+    x: Math.random() * 1920, y: Math.random() * 1080,
+    vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 0.5, col: randomColor()
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    const dx = mouse.x - p.x, dy = mouse.y - p.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 120) { p.vx -= dx / dist * 0.03; p.vy -= dy / dist * 0.03; }
+    p.vx *= 0.99; p.vy *= 0.99;
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.col + '0.7)';
+    ctx.fill();
+  });
+  // draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(30,144,255,${0.15 * (1 - d / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── PROGRESS BAR ───
+const bar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  bar.style.width = pct + '%';
+});
+
+// ─── NAVBAR ACTIVE ───
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(s => observer.observe(s));
+
+// ─── REVEAL ON SCROLL ───
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(r => revealObs.observe(r));
+
+// ─── TIMELINE ANIMATE ───
+const timelineItems = document.querySelectorAll('.timeline-item');
+const tlObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.2 });
+timelineItems.forEach(item => tlObs.observe(item));
+
+// ─── GARVIN RADAR ───
+const radarCtx = document.getElementById('garvin-radar').getContext('2d');
+new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: ['Transcendental', 'Produto', 'Utilizador', 'Fabrico', 'Valor'],
+    datasets: [{
+      label: 'Ênfase em Qualidade',
+      data: [75, 85, 90, 80, 78],
+      fill: true,
+      backgroundColor: 'rgba(0,212,255,0.12)',
+      borderColor: 'rgba(0,212,255,0.8)',
+      pointBackgroundColor: '#FFD700',
+      pointBorderColor: '#FFD700',
+      pointRadius: 6,
+      pointHoverRadius: 9,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const descs = ['Excelência inata — "sei quando vejo"', 'Atributos mensuráveis do produto', 'Aptidão para o uso do cliente', 'Conformidade com especificações', 'Desempenho vs. custo aceitável'];
+            return descs[ctx.dataIndex];
+          }
+        },
+        backgroundColor: 'rgba(10,22,40,0.95)',
+        borderColor: 'rgba(0,212,255,0.4)',
+        borderWidth: 1,
+        titleColor: '#00D4FF',
+        bodyColor: '#8BA3CC',
+        padding: 12,
+      }
+    },
+    scales: {
+      r: {
+        min: 0, max: 100,
+        ticks: { display: false, stepSize: 25 },
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        angleLines: { color: 'rgba(255,255,255,0.08)' },
+        pointLabels: {
+          color: '#8BA3CC',
+          font: { family: 'Poppins', size: 12, weight: '500' }
+        }
+      }
+    }
+  }
+});
+
+// ─── TABLE FILTER ───
+function filterTable(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#table-body tr').forEach(row => {
+    const show = cat === 'todos' || row.dataset.cat === cat;
+    row.classList.toggle('row-hide', !show);
+    if (show) row.classList.add('row-fade');
+    else row.classList.remove('row-fade');
+  });
+}
+
+// ─── SVG ORBIT ───
+let angle = 0;
+function animateOrbit() {
+  angle += 0.008;
+  const r = 200, cx = 300, cy = 300;
+  const x = cx + r * Math.cos(angle);
+  const y = cy + r * Math.sin(angle);
+  const dot = document.getElementById('orbit-dot');
+  if (dot) { dot.setAttribute('cx', x); dot.setAttribute('cy', y); }
+  requestAnimationFrame(animateOrbit);
+}
+animateOrbit();
+
+// ─── COUNTERS ───
+let countersStarted = false;
+const metricsGrid = document.getElementById('metrics-grid');
+
+function animateCounters() {
+  if (countersStarted) return;
+  countersStarted = true;
+  const counters = [
+    { el: document.getElementById('counter-dpmo'), target: 3.4, decimals: 1, suffix: '' },
+    { el: document.getElementById('counter-conf'), target: 99.99966, decimals: 5, suffix: '%' },
+    { el: document.getElementById('counter-csat'), target: 90, decimals: 0, suffix: '%' },
+    { el: document.getElementById('counter-copq'), target: 30, decimals: 0, suffix: '%' },
+  ];
+  counters.forEach(c => {
+    let current = 0;
+    const step = c.target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, c.target);
+      c.el.textContent = current.toFixed(c.decimals) + c.suffix;
+      if (current >= c.target) clearInterval(timer);
+    }, 25);
+  });
+  // animate progress bars
+  document.querySelectorAll('.progress-bar-inner').forEach(bar => {
+    setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+  });
+}
+
+const counterObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) animateCounters();
+}, { threshold: 0.2 });
+counterObs.observe(metricsGrid);
+
+// ─── COQ CHART ───
+const coqCtx = document.getElementById('coq-chart').getContext('2d');
+new Chart(coqCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Prevenção', 'Avaliação', 'Falhas Internas', 'Falhas Externas'],
+    datasets: [{
+      data: [15, 25, 30, 30],
+      backgroundColor: ['rgba(30,144,255,0.8)', 'rgba(0,212,255,0.8)', 'rgba(255,165,0,0.8)', 'rgba(231,76,60,0.8)'],
+      borderColor: 'transparent',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: '#8BA3CC', font: { family: 'Poppins', size: 11 }, padding: 12, boxWidth: 12 }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(10,22,40,0.95)',
+        borderColor: 'rgba(0,212,255,0.3)',
+        borderWidth: 1,
+        titleColor: '#00D4FF',
+        bodyColor: '#8BA3CC',
+        callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` }
+      }
+    }
+  }
+});
+
+// ─── SIGMA CHART ───
+const sigmaCtx = document.getElementById('sigma-chart').getContext('2d');
+new Chart(sigmaCtx, {
+  type: 'bar',
+  data: {
+    labels: ['1σ', '2σ', '3σ', '4σ', '5σ', '6σ'],
+    datasets: [{
+      label: 'DPMO',
+      data: [691462, 308538, 66807, 6210, 233, 3.4],
+      backgroundColor: [
+        'rgba(231,76,60,0.7)', 'rgba(230,126,34,0.7)', 'rgba(241,196,15,0.7)',
+        'rgba(46,204,113,0.7)', 'rgba(30,144,255,0.7)', 'rgba(0,212,255,0.9)'
+      ],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        type: 'logarithmic',
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#8BA3CC', font: { family: 'Poppins', size: 10 } }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: '#8BA3CC', font: { family: 'Poppins', size: 11 } }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(10,22,40,0.95)',
+        borderColor: 'rgba(0,212,255,0.3)',
+        borderWidth: 1,
+        titleColor: '#00D4FF',
+        bodyColor: '#8BA3CC',
+        callbacks: { label: ctx => ` DPMO: ${ctx.raw.toLocaleString('pt-PT')}` }
+      }
+    }
+  }
+});
+
+// ─── HAMBURGER MENU ───
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+</script>
+</body>
+</html>
